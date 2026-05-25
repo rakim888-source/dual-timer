@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dual Timer</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #111;
+      color: white;
+      gap: 30px;
+    }
+
+    .timer-container {
+      display: flex;
+      gap: 40px;
+    }
+
+    .timer {
+      background: #222;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      width: 180px;
+      transition: 0.2s;
+    }
+
+    .time {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    .active {
+      outline: 3px solid #00ff99;
+    }
+
+    .danger {
+      background: #660000;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.03);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dual Timer</h1>
+
+  <div class="timer-container">
+    <div id="timer1" class="timer active">
+      <div class="time" id="display1">01:00</div>
+    </div>
+
+    <div id="timer2" class="timer">
+      <div class="time" id="display2">01:00</div>
+    </div>
+  </div>
+
+  <div>
+    <button id="pauseButton">一時停止</button>
+  </div>
+
+  <script>
+    const INITIAL_TIME = 60;
+
+    let time1 = INITIAL_TIME;
+    let time2 = INITIAL_TIME;
+
+    let activeTimer = 1;
+    let isPaused = false;
+
+    let alarmPlayed1 = false;
+    let alarmPlayed2 = false;
+
+    function formatTime(seconds) {
+      const min = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const sec = String(seconds % 60).padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    function playBeep() {
+      const audio = new Audio(
+        'https://actions.google.com/sounds/v1/alarms/beep_short.ogg'
+      );
+      audio.play();
+    }
+
+    function updateDisplay() {
+
+      document.getElementById('display1').textContent = formatTime(time1);
+      document.getElementById('display2').textContent = formatTime(time2);
+
+      document.getElementById('timer1').classList.toggle(
+        'active',
+        activeTimer === 1
+      );
+
+      document.getElementById('timer2').classList.toggle(
+        'active',
+        activeTimer === 2
+      );
+
+      document.getElementById('pauseButton').textContent =
+        isPaused ? '再開' : '一時停止';
+
+      document.getElementById('timer1').classList.toggle(
+        'danger',
+        time1 <= 10 && time1 > 0
+      );
+
+      document.getElementById('timer2').classList.toggle(
+        'danger',
+        time2 <= 10 && time2 > 0
+      );
+    }
+
+    setInterval(() => {
+
+      if (isPaused) return;
+
+      if (activeTimer === 1 && time1 > 0) {
+        time1--;
+
+        if (time1 === 0 && !alarmPlayed1) {
+          playBeep();
+          alarmPlayed1 = true;
+        }
+
+      } else if (activeTimer === 2 && time2 > 0) {
+
+        time2--;
+
+        if (time2 === 0 && !alarmPlayed2) {
+          playBeep();
+          alarmPlayed2 = true;
+        }
+      }
+
+      updateDisplay();
+
+    }, 1000);
+
+    function switchTimer() {
+
+  if (activeTimer === 1) {
+
+    time1 = INITIAL_TIME;
+    alarmPlayed1 = false;
+    activeTimer = 2;
+
+  } else {
+
+    time2 = INITIAL_TIME;
+    alarmPlayed2 = false;
+    activeTimer = 1;
+  }
+
+  updateDisplay();
+}
+
+document.getElementById('timer1').addEventListener('click', switchTimer);
+
+document.getElementById('timer2').addEventListener('click', switchTimer);
+
+    document.getElementById('pauseButton').addEventListener('click', () => {
+      isPaused = !isPaused;
+      updateDisplay();
+    });
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
